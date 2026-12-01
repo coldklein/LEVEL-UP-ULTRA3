@@ -1,9 +1,557 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>LEVEL UP</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEVEL UP — Gaming Store</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#090909">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070707;--panel:#121212;--panel2:#1d1d1d;--ink:#fff5f5;--muted:#a3a3a3;--accent:#dc2626;--accent2:#ff3030;--line:#3b1717;--sale:#ff4d4d;--good:#f87171}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#3b0909 0,transparent 38%),radial-gradient(ellipse at 90% 10%,#240707 0,transparent 32%),var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,input,select{font:inherit}.hidden{display:none!important}
+header{position:sticky;top:0;z-index:20;background:rgba(7,7,7,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.bar{max-width:1280px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-family:Orbitron,sans-serif;font-size:22px;font-weight:800;letter-spacing:.04em;white-space:nowrap}.logo span{color:var(--accent2)}
+.search{display:flex;flex:1;min-width:230px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);padding:10px 13px}
+.search button,.primary{background:linear-gradient(110deg,#991b1b,#dc2626 55%,#ff4545);color:white;border:0;border-radius:10px;padding:10px 17px;font-weight:800;cursor:pointer}
+button{cursor:pointer}.search button:hover,.primary:hover{filter:brightness(1.12)}
+.think{font-size:13px;color:var(--muted);white-space:nowrap}.think input{accent-color:var(--accent2);vertical-align:middle}
+.ai{display:flex;gap:7px;align-items:center}.ai input{width:190px;max-width:38vw;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px;font-size:12px}.ai button,.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700}
+#status{font-size:11px;color:var(--muted);white-space:nowrap}#status.good{color:var(--good)}#status.bad{color:var(--sale)}
+main{max-width:1280px;margin:auto;padding:22px}
+.hero{position:relative;overflow:hidden;padding:42px 34px;border:1px solid #6b2020;border-radius:24px;background:linear-gradient(115deg,rgba(220,38,38,.28),rgba(70,10,10,.18)),#111111;margin:12px 0 25px}
+.hero:after{content:"🎮";position:absolute;right:7%;top:4px;font-size:clamp(90px,15vw,180px);opacity:.14;transform:rotate(-13deg)}
+.eyebrow{color:var(--accent2);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.hero h1{font-family:Orbitron,sans-serif;font-size:clamp(34px,6vw,64px);line-height:1.08;margin:12px 0}.hero h1 em{font-style:normal;color:var(--accent2)}
+.hero p{max-width:600px;color:#c2cbe0;font-size:16px;line-height:1.6;margin:0}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.hero-actions button{padding:11px 16px;border-radius:10px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
+.section-head h2{font-family:Orbitron,sans-serif;font-size:19px;margin:0}.muted{color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.chip{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-transform:capitalize}.chip.on{background:var(--accent);border-color:var(--accent);color:white;font-weight:800}
+.count{font-size:13px;color:var(--muted);margin:10px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:17px}
+.pagination{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0}.pagination button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-weight:700}.pagination button:disabled{opacity:.35;cursor:not-allowed}
+.card{background:linear-gradient(155deg,#1b1111,#101010);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative;display:flex;flex-direction:column;gap:7px;transition:.18s;min-width:0}
+.card:hover{transform:translateY(-4px);border-color:var(--accent2);box-shadow:0 12px 32px #0007}
+.pic{height:155px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:76px;background:radial-gradient(circle at 50% 35%,#512020,#191010 70%);overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}.sale{position:absolute;top:23px;left:23px;background:var(--sale);color:#160b14;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:900}.platform{position:absolute;top:23px;right:23px;background:#080b14d9;border:1px solid #ffffff22;border-radius:20px;padding:4px 8px;font-size:10px;color:#dce7ff}
+.card-title{font-weight:800;font-size:17px;margin-top:5px}.sub{color:var(--muted);font-size:12px}.price{font-family:Orbitron,sans-serif;font-size:19px;color:var(--accent2);font-weight:800;margin-top:4px}.was{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);text-decoration:line-through;margin-left:7px;font-weight:500}.meta{font-size:12px;color:var(--muted);line-height:1.5}.stock{font-size:11px;color:var(--good);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;background:#0b1220;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}.field input:focus,.field select:focus{border-color:var(--accent2)}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.admin-list{display:grid;gap:8px;margin-top:16px}.admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0b1220;border:1px solid var(--line);padding:10px 12px;border-radius:11px}.admin-row small{color:var(--muted)}.tiny{padding:7px 10px!important;font-size:12px!important}
+.result-answer{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:13px;padding:15px 17px;line-height:1.55;margin:16px 0}
+details{margin:16px 0;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d18;border:1px solid var(--line);border-radius:10px;padding:13px;color:#dbeafe;font:12px/1.5 Consolas,monospace}
+.back{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:8px 0}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:42px 0 20px}
+@media(max-width:850px){.bar{gap:10px}.ai{width:100%}.ai input{flex:1;max-width:none}.think{margin-left:auto}}
+@media(max-width:560px){main{padding:14px}.bar{padding:12px 14px}.logo{font-size:18px}.hero{padding:30px 20px}.hero:after{right:-10px;top:30px}.admin-grid{grid-template-columns:1fr}.search{order:2;flex-basis:100%}.think{order:3}.ai{order:4}}
+</style>
 </head>
 <body>
-LEVEL UP
+<header><div class="bar">
+  <div class="logo">LEVEL<span>UP</span> ⚡</div>
+  <div class="search"><input id="question" placeholder="Ask AI: best PS5 games under 5k, discounted Xbox games…"><button id="ask">Search AI</button></div>
+  <label class="think" title="More careful SQL reasoning, but slower"><input type="checkbox" id="think"> 🧠 Think</label>
+  <div class="ai"><input id="url" placeholder="Paste Colab AI server URL"><button id="connect">Connect</button><span id="status">AI offline</span></div>
+</div></header>
+<main>
+  <section id="view-catalogue">
+    <div class="hero">
+      <div class="eyebrow">Nairobi's gaming destination</div>
+      <h1>PLAY MORE.<br><em>PAY LESS.</em></h1>
+      <p>Discover games, consoles and gaming gear in one place. Search naturally, compare prices and find your next upgrade.</p>
+      <div class="hero-actions"><button class="primary" type="button" id="exploreStore">Explore store ↓</button><button class="secondary" id="openAdmin">Manage products</button></div>
+    </div>
+    <div class="section-head"><h2 id="catalogueTitle">FEATURED GEAR</h2><span class="muted">Curated for your next level</span></div>
+    <div id="chips" class="chips"></div><div id="count" class="count"></div><div id="grid" class="grid"></div><div id="pagination" class="pagination"></div>
+  </section>
+
+  <section id="view-results" class="hidden">
+    <button class="back" id="back">← Back to store</button>
+    <div class="section-head"><h2>AI SEARCH RESULTS</h2></div>
+    <div id="answer" class="result-answer"></div><div id="timing" class="muted"></div>
+    <details id="thinkBox" class="hidden"><summary>🧠 AI reasoning</summary><pre id="thinking"></pre></details>
+    <div id="resultGrid" class="grid"></div>
+    <details id="sqlBox" class="hidden"><summary>How the AI found these (SQL query)</summary><pre id="sql"></pre></details>
+  </section>
+
+  <section id="view-admin" class="hidden">
+    <button class="back" id="adminBack">← Back to store</button>
+    <div class="section-head"><h2>STORE CONTROL ROOM</h2><span class="muted">Add, update and remove products</span></div>
+    <div class="panel">
+      <h3 id="formTitle" style="margin-top:0">Add a product</h3>
+      <form id="productForm">
+        <div class="admin-grid">
+          <div class="field"><label>Product name</label><input name="name" required placeholder="e.g. PlayStation 5 Slim"></div>
+          <div class="field"><label>Image emoji or HTTPS image URL</label><input name="image" value="🎮" required></div>
+          <div class="field"><label>Category</label><select name="category"><option>games</option><option>consoles</option><option>controllers</option><option>accessories</option><option>gaming pcs</option></select></div>
+          <div class="field"><label>Platform</label><select name="platform"><option>PlayStation</option><option>Xbox</option><option>Nintendo</option><option>PC</option><option>Multi-platform</option></select></div>
+          <div class="field"><label>Genre / type</label><input name="genre" required placeholder="Action, sports, racing…"></div>
+          <div class="field"><label>Condition</label><select name="condition"><option>new</option><option>used</option></select></div>
+          <div class="field"><label>Shop</label><input name="shop" required placeholder="Level Up Store"></div>
+          <div class="field"><label>Area</label><input name="area" required placeholder="Nairobi CBD"></div>
+          <div class="field"><label>Price (KSh)</label><input name="price_ksh" type="number" min="0" step="1" required></div>
+          <div class="field"><label>Discount (%)</label><input name="discount_percent" type="number" min="0" max="100" step="1" value="0" required></div>
+          <div class="field"><label>Stock quantity</label><input name="stock" type="number" min="0" step="1" value="1" required></div>
+        </div>
+        <div class="admin-actions"><button class="primary" type="submit" id="saveProduct">Add product</button><button class="secondary" type="button" id="cancelEdit">Clear form</button><button class="secondary" type="button" id="downloadCsv">Download CSV</button></div>
+      </form>
+    </div>
+    <div class="panel"><div class="section-head"><h3 style="margin:0">PRODUCT INVENTORY</h3><span id="adminCount" class="muted"></span></div><div id="adminList" class="admin-list"></div></div>
+    <p class="muted" style="font-size:12px">Changes are saved in this browser on this device. Download CSV to transfer your catalogue to another device.</p>
+  </section>
+  <footer>LEVEL UP Gaming Store · Powered by NAIROlab Text-to-SQL · Prices in Kenyan shillings<br><br>© 2026 LEVEL UP Gaming Store. All rights reserved.</footer>
+</main>
+
+<script>
+/* ═══════════════════════════ NAIROLAB CORE — START ═══════════════════════════
+   Shared functions for NAIROlab apps. Don't edit this block: build on it. */
+const AI = (() => {
+  let BASE = "";
+  const SQLJS_FILES = "https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";
+  const settings = { chatModel: "qwen3:8b", temperature: 0.2, think: false };   // think: reason before answering (slower)
+
+  // ── Talking to the server ──────────────────────────────────────────────
+  async function request(path, body) {
+    if (!BASE) throw new Error("Not connected. Paste the tunnel URL and press Connect.");
+    const options = body === undefined ? {} :
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    const reply = await fetch(BASE + path, options);
+    if (!reply.ok) throw new Error("HTTP " + reply.status + " from " + path + ": " + (await reply.text()).slice(0, 200));
+    return reply;
+  }
+
+  async function connect(url) {
+    const clean = String(url || "").trim().replace(/\/+$/, "");
+    if (!/^https?:\/\//.test(clean)) throw new Error("The URL must start with https://");
+    BASE = clean;
+    try {
+      const data = await (await request("/api/tags")).json();
+      return data.models.map((m) => m.name);
+    } catch (error) { BASE = ""; throw error; }
+  }
+
+  function cleanUp(text) {             // remove <think>…</think> in case thinking wasn't switched off
+    return text.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
+  }
+
+  // onThinking(textSoFar) streams the model's reasoning when thinking is on
+  async function chat(messages, { system, onToken, onThinking, think = settings.think } = {}) {
+    const all = system ? [{ role: "system", content: system }, ...messages] : messages;
+    const reply = await request("/api/chat", {
+      model: settings.chatModel, messages: all, stream: true, think: Boolean(think),
+      options: { temperature: settings.temperature },
+    });
+    const reader = reply.body.getReader();          // Ollama sends one JSON object per line
+    const decoder = new TextDecoder();
+    let pending = "", text = "", thinking = "";
+    const take = (line) => {
+      if (!line.trim()) return;
+      const chunk = JSON.parse(line);
+      if (chunk.error) throw new Error(chunk.error);
+      const message = chunk.message || {};
+      if (message.thinking) { thinking += message.thinking; if (onThinking) onThinking(thinking); }
+      text += message.content || "";
+      if (message.content && onToken) onToken(cleanUp(text));
+    };
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      pending += decoder.decode(value, { stream: true });
+      const lines = pending.split("\n");
+      pending = lines.pop();
+      lines.forEach(take);
+    }
+    take(pending);
+    return cleanUp(text);
+  }
+
+  const ask = (prompt, options) => chat([{ role: "user", content: prompt }], options);
+
+  function explain(error) {
+    const text = String((error && error.message) || error);
+    if (/Failed to fetch|NetworkError|Load failed|fetch failed/.test(text))
+      return "Could not reach the server. Check the URL, that the Colab cell is still running, and that this is the newest tunnel URL.";
+    if (text.includes("HTTP 403")) return "The server refused the request (403). Check the Colab notebook's OLLAMA_ORIGINS and host-header settings.";
+    if (/model .*not found/i.test(text)) return "The server doesn't have that model. Pull it in Colab first. (" + text + ")";
+    return text;
+  }
+
+  // ── SQL: one table in an SQLite database inside the browser ────────────
+  const sql = {
+    SQL: null, db: null, table: null, columns: [], types: [], numberColumns: [], source: "", computed: {},
+    exampleRows: 0,       // rows of real data shown to the AI. Small models tend to copy them as filters, so 0 by default.
+
+    // Open the page's catalogue. Edits saved on this laptop are kept, unless the page's CSV has changed.
+    // computed = { column_name: "SQL formula" } adds columns SQLite works out from the others.
+    async open(tableName, csvText, { computed = {} } = {}) {
+      this.computed = computed;
+      const source = fingerprint(csvText);
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("nairolab_table")); } catch (e) {}
+      if (saved && saved.table === tableName && saved.source === source) {
+        try { return { ...(await this.loadCSV(tableName, saved.csv, source)), restored: true }; } catch (e) {}
+      }
+      return { ...(await this.loadCSV(tableName, csvText, source)), restored: false };
+    },
+
+    async loadCSV(tableName, csvText, source = fingerprint(csvText)) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(tableName)) throw new Error("Table name: letters, digits and _ only.");
+      if (!this.SQL) this.SQL = await initSqlJs({ locateFile: (file) => SQLJS_FILES + file });
+      const lines = csvText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 2) throw new Error("The CSV needs a header line and at least one row.");
+      const columns = lines[0].split(",").map((c) => c.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_"));
+      const rows = lines.slice(1).map((l) => l.split(",").map((v) => v.trim()));
+      const bad = rows.findIndex((r) => r.length !== columns.length);
+      if (bad >= 0) throw new Error("Row " + (bad + 2) + " has " + rows[bad].length + " values, but there are " + columns.length + " columns.");
+
+      const isNumber = (v) => /^-?\d+(\.\d+)?$/.test(v);
+      const types = columns.map((_, i) => {
+        const values = rows.map((r) => r[i]).filter((v) => v !== "");
+        if (values.length && values.every((v) => /^-?\d+$/.test(v))) return "INTEGER";
+        if (values.length && values.every(isNumber)) return "REAL";
+        return "TEXT";
+      });
+
+      this.db = new this.SQL.Database();
+      this.db.run("CREATE TABLE " + tableName + " (" + columns.map((c, i) => c + " " + types[i]).join(", ") + ")");
+      this.table = tableName;
+      this.source = source;
+      this.columns = columns;
+      this.types = types;
+      this.numberColumns = columns.filter((_, i) => types[i] !== "TEXT");
+      const marks = columns.map(() => "?").join(", ");
+      for (const r of rows) this.db.run("INSERT INTO " + tableName + " (" + columns.join(", ") + ") VALUES (" + marks + ")", this.convert(r));
+      for (const [name, formula] of Object.entries(this.computed)) {     // e.g. final_price from price and discount
+        if (!/^[a-z_][a-z0-9_]*$/.test(name)) throw new Error("Computed column names: lower-case letters, digits and _ only.");
+        try { this.db.run("ALTER TABLE " + tableName + " ADD COLUMN " + name + " REAL GENERATED ALWAYS AS (" + formula + ") VIRTUAL"); }
+        catch (error) { throw new Error("Computed column " + name + ": " + error.message); }
+      }
+      this.save();
+      return { columns, rowCount: rows.length };
+    },
+
+    // Turn typed-in text into the right kind of value for each column (or stop with a clear message)
+    convert(values) {
+      if (values.length !== this.columns.length) throw new Error("Expected " + this.columns.length + " values.");
+      return values.map((value, i) => {
+        const v = String(value ?? "").trim();
+        if (v.includes(",")) throw new Error(this.columns[i] + ": commas aren't allowed in values.");
+        if (v === "") return null;
+        if (this.types[i] === "TEXT") return v;
+        if (!/^-?\d+(\.\d+)?$/.test(v)) throw new Error(this.columns[i] + " must be a number.");
+        return Number(v);
+      });
+    },
+
+    // ── Business edits: the page's own SQL, never the model's ──
+    rows() {                                  // every row, with SQLite's row id for editing and deleting
+      if (!this.db) return { columns: [], ids: [], rows: [] };
+      const res = this.db.exec("SELECT rowid, " + this.columns.join(", ") + " FROM " + this.table);
+      const values = res.length ? res[0].values : [];
+      return { columns: this.columns, ids: values.map((r) => r[0]), rows: values.map((r) => r.slice(1)) };
+    },
+    addRow(values) {
+      if (!this.db) throw new Error("No table yet. Load a CSV first.");
+      this.db.run("INSERT INTO " + this.table + " (" + this.columns.join(", ") + ") VALUES (" + this.columns.map(() => "?").join(", ") + ")", this.convert(values));
+      this.save();
+    },
+    updateRow(id, values) {
+      this.db.run("UPDATE " + this.table + " SET " + this.columns.map((c) => c + " = ?").join(", ") + " WHERE rowid = ?",
+                  [...this.convert(values), id]);
+      this.save();
+    },
+    deleteRow(id) {
+      this.db.run("DELETE FROM " + this.table + " WHERE rowid = ?", [id]);
+      this.save();
+    },
+    toCSV() {
+      const { columns, rows } = this.rows();
+      return [columns.join(", "), ...rows.map((r) => r.map((v) => v ?? "").join(", "))].join("\n");
+    },
+
+    // ── Saved on this laptop, so a page refresh keeps the data ──
+    save() {
+      try { localStorage.setItem("nairolab_table", JSON.stringify({ table: this.table, source: this.source, csv: this.toCSV() })); } catch (e) {}
+    },
+    async restore() {                          // reload the saved table, if there is one
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("nairolab_table")); } catch (e) {}
+      if (!saved || !saved.table) return null;
+      try { return await this.loadCSV(saved.table, saved.csv, saved.source); } catch (e) { return null; }   // e.g. every row was deleted
+    },
+    forget() {
+      try { localStorage.removeItem("nairolab_table"); } catch (e) {}
+      this.db = null; this.table = null; this.columns = []; this.types = []; this.numberColumns = [];
+    },
+
+    run(query) {
+      if (!this.db) throw new Error("No table yet. Load a CSV first.");
+      if (!isSingleSelect(query)) throw new Error("Blocked: only a single SELECT query is allowed.");
+      this.db.exec("PRAGMA query_only = 1");               // the database refuses any change
+      try {
+        const result = this.db.exec(query);
+        return result.length ? { columns: result[0].columns, rows: result[0].values } : { columns: [], rows: [] };
+      } finally {
+        this.db.exec("PRAGMA query_only = 0");
+      }
+    },
+
+    describe() {
+      if (!this.db) return "";
+      const schema = this.db.exec("SELECT sql FROM sqlite_master WHERE name = '" + this.table + "'")[0].values[0][0];
+      const lines = [schema, ""];
+      if (this.exampleRows > 0) {
+        const sample = this.db.exec("SELECT * FROM " + this.table + " LIMIT " + Number(this.exampleRows))[0];
+        if (sample) lines.push("Example rows (they show the format only, not what the customer wants):",
+                               sample.columns.join(" | "), ...sample.values.map((r) => r.join(" | ")), "");
+      }
+      for (const c of this.columns) {
+        if (this.numberColumns.includes(c)) continue;
+        const res = this.db.exec("SELECT DISTINCT " + c + " FROM " + this.table + " WHERE " + c + " IS NOT NULL LIMIT 16");
+        const values = res.length ? res[0].values.map((v) => v[0]) : [];
+        if (values.length && values.length <= 15) lines.push("Values in " + c + ": " + values.sort().join(", "));
+      }
+      return lines.join("\n");
+    },
+
+    // Thinking (AI.settings.think) is used for writing the SQL, the hard step. The summary never thinks.
+    async answer(question, { rules = "", onToken, onThinking, wholeRows = false } = {}) {
+      const whole = wholeRows ? "\n- Start the query with SELECT * so every column is returned." : "";
+      if (!this.db) return { sql: "", columns: [], rows: [], answer: "", error: "No table yet. Load a CSV first." };
+      const reply = await ask(`You write SQLite queries.
+The table:
+${this.describe()}
+
+Rules:
+${rules}
+- Today's date is ${new Date().toISOString().slice(0, 10)}.
+- Match text with LIKE so capital letters and spelling slips still match.
+- Use only the columns listed in the table above.
+- Only add conditions that the question asks for.
+- Return at most 20 rows.${whole}
+- Reply with ONE SQLite SELECT query and nothing else.
+
+Question: ${question}`, { onThinking });                                    // 1. the model writes SQL
+      const query = extractSQL(reply);
+      let result;
+      try { result = this.run(query); }                                     // 2. the app runs it, read-only
+      catch (error) { return { sql: query, columns: [], rows: [], answer: "", error: String(error.message || error) }; }
+      if (!result.rows.length) return { sql: query, ...result, answer: "No matches.", error: "" };
+      const table = [result.columns.join(" | "), ...result.rows.map((r) => r.join(" | "))].join("\n");
+      const answer = await ask(`Question: ${question}
+Results from the database:
+${table}
+
+Using only these results, answer in 2-3 short, friendly sentences.`, { onToken, think: false });   // 3. the model sums up
+      return { sql: query, ...result, answer, error: "" };
+    },
+  };
+
+  function fingerprint(text) {               // a short code that changes whenever the text changes
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+    return h.toString(36) + "-" + text.length;
+  }
+
+  function extractSQL(text) {
+    const fenced = text.match(/```(?:sql)?\s*([\s\S]*?)```/i);
+    return (fenced ? fenced[1] : text).trim().replace(/;\s*$/, "").trim();
+  }
+  function isSingleSelect(query) {
+    const first = (query.trim().split(/\s+/)[0] || "").toUpperCase();
+    return (first === "SELECT" || first === "WITH") && !query.includes(";");
+  }
+
+  return { settings, connect, chat, ask, explain, sql, extractSQL, isSingleSelect };
+})();
+/* ════════════════════════════ NAIROLAB CORE — END ════════════════════════════ */
+</script>
+<script>
+const BASE_CATALOGUE_CSV = `image, name, category, platform, genre, condition, shop, area, price_ksh, discount_percent, stock
+🎮, EA Sports FC 26, games, PlayStation, sports, new, Level Up Store, Nairobi CBD, 6500, 10, 18
+🏎️, Forza Horizon 5, games, Xbox, racing, new, Pixel Hub, Westlands, 5200, 15, 12
+🕷️, Marvels Spider-Man 2, games, PlayStation, action adventure, new, Level Up Store, Nairobi CBD, 7200, 0, 9
+⚔️, Elden Ring, games, Multi-platform, RPG, new, Game Vault, Kilimani, 6800, 20, 7
+🚗, Grand Theft Auto V, games, PlayStation, action, used, Pixel Hub, Westlands, 2500, 0, 15
+🎮, PlayStation 5 Slim, consoles, PlayStation, console, new, Level Up Store, Nairobi CBD, 78000, 5, 6
+🟩, Xbox Series S, consoles, Xbox, console, used, Game Vault, Kilimani, 38500, 0, 4
+🕹️, DualSense Wireless Controller, controllers, PlayStation, controller, new, Level Up Store, Nairobi CBD, 9500, 10, 20
+🎧, Pulse 3D Wireless Headset, accessories, PlayStation, headset, new, Pixel Hub, Westlands, 12500, 15, 8
+⌨️, Mechanical Gaming Keyboard, accessories, PC, keyboard, new, Game Vault, Kilimani, 7500, 0, 11
+🖱️, RGB Gaming Mouse, accessories, PC, mouse, new, Pixel Hub, Westlands, 3200, 5, 25
+💻, Gaming Laptop RTX 4060, gaming pcs, PC, laptop, new, Level Up Store, Nairobi CBD, 165000, 8, 3
+🏹, The Legend of Zelda Tears of the Kingdom, games, Nintendo Switch, adventure, new, Pixel Hub, Westlands, 7200, 5, 8
+🍄, Super Mario Bros Wonder, games, Nintendo Switch, platformer, new, Game Vault, Kilimani, 5900, 0, 10
+🥷, Mortal Kombat 1, games, Multi-platform, fighting, new, Level Up Store, Nairobi CBD, 6500, 10, 7
+🏀, NBA 2K26, games, PlayStation, sports, new, Pixel Hub, Westlands, 6400, 12, 9
+🏁, F1 25, games, Xbox, racing, new, Game Vault, Kilimani, 6800, 8, 6
+🧟, Resident Evil 4 Remake, games, PlayStation, survival horror, new, Level Up Store, Nairobi CBD, 6100, 10, 5
+🗡️, Ghost of Tsushima Director's Cut, games, PlayStation, action adventure, new, Pixel Hub, Westlands, 5700, 0, 11
+🌌, Starfield, games, Xbox, RPG, new, Game Vault, Kilimani, 5500, 15, 4
+🥊, Street Fighter 6, games, Multi-platform, fighting, new, Level Up Store, Nairobi CBD, 5900, 5, 8
+🧱, Minecraft, games, Multi-platform, sandbox, new, Pixel Hub, Westlands, 3500, 0, 20
+🎮, Nintendo Switch OLED, consoles, Nintendo Switch, console, new, Game Vault, Kilimani, 42000, 5, 5
+🎮, PlayStation 5 DualSense Edge, controllers, PlayStation, pro controller, new, Level Up Store, Nairobi CBD, 28500, 0, 3
+🟩, Xbox Wireless Controller, controllers, Xbox, controller, new, Pixel Hub, Westlands, 8500, 8, 12
+🎧, HyperX Cloud II Gaming Headset, accessories, Multi-platform, headset, new, Game Vault, Kilimani, 11500, 10, 9
+🎙️, USB Gaming Microphone, accessories, PC, microphone, new, Level Up Store, Nairobi CBD, 6800, 0, 6
+🪑, Racing Gaming Chair, accessories, PC, chair, new, Pixel Hub, Westlands, 24500, 12, 4
+🖥️, 27-inch 144Hz Gaming Monitor, accessories, PC, monitor, new, Game Vault, Kilimani, 32000, 10, 5
+💾, 1TB Portable SSD, accessories, Multi-platform, storage, new, Level Up Store, Nairobi CBD, 12500, 5, 14
+🖥️, Gaming Desktop RTX 4070, gaming pcs, PC, desktop, new, Pixel Hub, Westlands, 235000, 7, 2
+🎮, Steam Deck OLED, consoles, PC, handheld console, new, Game Vault, Kilimani, 89000, 5, 3`;
+
+// 1,000 generated SAMPLE listings expand the demo catalogue. They are placeholders,
+// not verified products or real inventory. Replace them with your own stock before launch.
+function buildExpandedCatalogue(baseCsv){
+  const types=[
+    ["🎮","PlayStation Game Bundle","games","PlayStation","game bundle",5900],
+    ["🟩","Xbox Game Bundle","games","Xbox","game bundle",5400],
+    ["🍄","Nintendo Game Bundle","games","Nintendo Switch","game bundle",6200],
+    ["🖥️","PC Gaming Bundle","games","PC","PC game bundle",4900],
+    ["🎧","Gaming Headset","accessories","Multi-platform","headset",8500],
+    ["🕹️","Wireless Gaming Controller","controllers","Multi-platform","controller",7800],
+    ["⌨️","Mechanical Keyboard","accessories","PC","keyboard",7200],
+    ["🖱️","RGB Gaming Mouse","accessories","PC","mouse",3500],
+    ["🖥️","Gaming Monitor","accessories","PC","monitor",28500],
+    ["💻","Gaming PC Upgrade Kit","gaming pcs","PC","upgrade kit",18500],
+    ["🪑","Gaming Chair","accessories","PC","chair",22000],
+    ["💾","Portable SSD","accessories","Multi-platform","storage",10500],
+    ["🎙️","USB Streaming Microphone","accessories","PC","microphone",6500],
+    ["📷","Streaming Webcam","accessories","PC","webcam",5500],
+    ["🔌","Gaming Charging Dock","accessories","Multi-platform","charging dock",4200],
+    ["🎒","Console Carry Case","accessories","Multi-platform","carry case",2800],
+    ["🕹️","Arcade Fight Stick","controllers","Multi-platform","fight stick",14500],
+    ["🎮","Handheld Gaming Console","consoles","Multi-platform","handheld console",42000],
+    ["🧩","Gaming Collectors Bundle","accessories","Multi-platform","collector bundle",7500],
+    ["🔊","Gaming Speakers","accessories","PC","speakers",6800]
+  ];
+  const areas=["Nairobi CBD","Westlands","Kilimani","Thika Road","Karen"];
+  const shops=["Level Up Store","Pixel Hub","Game Vault"];
+  const extra=[];
+  for(let i=0;i<1000;i++){
+    const b=types[i%types.length],n=i+1;
+    extra.push([b[0],`${b[1]} — Sample Listing ${String(n).padStart(4,"0")}`,b[2],b[3],b[4],n%2?"new":"used",shops[n%3],areas[n%5],b[5]+((n*137)%12000),[0,5,10,15,20][n%5],1+(n%12)].join(", "));
+  }
+  return baseCsv+"\n"+extra.join("\n");
+}
+const CATALOGUE_CSV = buildExpandedCatalogue(BASE_CATALOGUE_CSV);
+
+const CARD = {image:"image",title:"name",subtitle:"platform",tag:"condition",price:"price_ksh",discount:"discount_percent",details:["genre","shop","area"],category:"category"};
+const COMPUTED = {final_price:"price_ksh * (1 - discount_percent / 100.0)"};
+const RULES = `- All prices are in Kenyan shillings (KSh). "10k" means 10000.
+- final_price is the amount the customer pays after the discount. Use it for every question about cost, price, cheapest or under a budget.
+- category is one of: games, consoles, controllers, accessories, gaming pcs.
+- platform identifies the compatible gaming platform.
+- condition is new or used.
+- stock is the number of units currently available. In-stock means stock > 0.
+- Only filter by a category, platform, genre, condition, shop, area, price or stock when the customer asks for it.
+- For "under" or "below" a budget, compare final_price and use a strict less-than condition.
+- For "cheapest", sort by final_price ascending. For biggest discount, sort by discount_percent descending.`;
+
+let ITEMS = [], editingId = null;
+const $ = id => document.getElementById(id);
+const MONEY = n => "KSh " + Math.round(Number(n)||0).toLocaleString("en-KE");
+function toItems(columns,rows){return rows.map(r=>Object.fromEntries(columns.map((c,i)=>[c,r[i]])));}
+async function loadCatalogue(){
+  // Render the built-in catalogue immediately, even if the SQL library or AI server
+  // is unavailable. AI search and business editing connect to SQLite afterwards.
+  try {
+    const lines = CATALOGUE_CSV.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const columns = lines[0].split(",").map(c => c.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_"));
+    const rows = lines.slice(1).map(line => line.split(",").map(v => v.trim()));
+    ITEMS = rows.map(row => Object.fromEntries(columns.map((c, i) => [c, row[i]])));
+    renderCatalogue();
+    $("count").textContent = ITEMS.length + " products · AI setup optional";
+  } catch (error) {
+    $("count").textContent = "Could not read the built-in catalogue: " + error.message;
+    return;
+  }
+  try {
+    await AI.sql.open("items", CATALOGUE_CSV, { computed: COMPUTED });
+    refreshItems();
+  } catch (error) {
+    // Keep the visible catalogue usable if SQLite fails to load.
+    $("count").textContent = ITEMS.length + " products · catalogue loaded; database setup issue: " + AI.explain(error);
+  }
+}
+function refreshItems(){const d=AI.sql.rows();ITEMS=toItems(d.columns,d.rows);renderCatalogue();renderAdmin();}
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined&&txt!==null)n.textContent=txt;return n;}
+function show(view){["catalogue","results","admin"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));window.scrollTo(0,0);}
+function card(item,extras=[]){
+  const div=el("article","card"),pic=el("div","pic"),image=String(item.image??"");
+  if(/^https:\/\//i.test(image)){const img=el("img");img.src=image;img.alt=item.name||"Product";pic.appendChild(img);}else pic.textContent=image||"🎮";
+  div.appendChild(pic);const off=Number(item.discount_percent)||0;
+  if(off>0)div.appendChild(el("span","sale","-"+off+"%"));
+  if(item.platform)div.appendChild(el("span","platform",item.platform));
+  div.appendChild(el("div","card-title",item.name));div.appendChild(el("div","sub",(item.category||"")+" · "+(item.condition||"")));
+  const price=el("div","price",MONEY(Number(item.price_ksh)*(1-off/100)));
+  if(off>0)price.appendChild(el("span","was",MONEY(item.price_ksh)));div.appendChild(price);
+  div.appendChild(el("div","meta",[item.genre,item.shop,item.area].filter(Boolean).join(" · ")));
+  div.appendChild(el("div","stock",Number(item.stock)>0?("● "+item.stock+" in stock"):"Out of stock"));
+  extras.forEach(c=>div.appendChild(el("span","sub",c+": "+item[c])));return div;
+}
+let activeCategory="all", cataloguePage=0;
+const PAGE_SIZE=48;
+function renderCatalogue(){
+  const cats=["all",...new Set(ITEMS.map(i=>i.category).filter(Boolean))];$("chips").innerHTML="";
+  cats.forEach(c=>{const b=el("button","chip"+(c===activeCategory?" on":""),c);b.onclick=()=>{activeCategory=c;cataloguePage=0;renderCatalogue();};$("chips").appendChild(b);});
+  const shown=ITEMS.filter(i=>activeCategory==="all"||i.category===activeCategory);
+  const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE));cataloguePage=Math.min(cataloguePage,pages-1);
+  const pageItems=shown.slice(cataloguePage*PAGE_SIZE,(cataloguePage+1)*PAGE_SIZE);
+  $("grid").innerHTML="";pageItems.forEach(i=>$("grid").appendChild(card(i)));$("count").textContent=shown.length.toLocaleString()+" products available · showing "+(cataloguePage*PAGE_SIZE+1)+"–"+Math.min((cataloguePage+1)*PAGE_SIZE,shown.length);
+  const nav=$("pagination");nav.innerHTML="";
+  if(pages>1){const prev=el("button","","← Previous"),label=el("span","muted",`Page ${cataloguePage+1} of ${pages}`),next=el("button","","Next →");prev.disabled=cataloguePage===0;next.disabled=cataloguePage>=pages-1;prev.onclick=()=>{cataloguePage--;renderCatalogue();};next.onclick=()=>{cataloguePage++;renderCatalogue();};nav.append(prev,label,next);}
+}
+async function findItems(question){
+  AI.settings.think=$("think").checked;$("thinking").textContent="";$("timing").textContent="";
+  $("thinkBox").classList.toggle("hidden",!AI.settings.think);const started=performance.now();
+  const r=await AI.sql.answer(question,{rules:RULES,wholeRows:true,onToken:t=>$("answer").textContent=t,onThinking:t=>$("thinking").textContent=t});
+  $("timing").textContent="Answered in "+((performance.now()-started)/1000).toFixed(1)+" seconds"+(AI.settings.think?" · Think enabled":"");
+  return {answer:r.error||r.answer,items:toItems(r.columns,r.rows),sql:r.sql,extras:r.columns.filter(c=>!AI.sql.columns.includes(c)&&!(c in AI.sql.computed))};
+}
+async function search(){
+  const q=$("question").value.trim();if(!q)return;show("results");$("answer").textContent="Searching the catalogue…";$("resultGrid").innerHTML="";$("sqlBox").classList.add("hidden");
+  try{const r=await findItems(q);$("answer").textContent=r.answer;$("resultGrid").innerHTML="";
+    if(r.items.length)r.items.forEach(i=>$("resultGrid").appendChild(card(i,r.extras)));
+    else $("resultGrid").appendChild(el("div","empty","No matching products. Try a different search."));
+    if(r.sql){$("sql").textContent=r.sql;$("sqlBox").classList.remove("hidden");}
+  }catch(e){$("answer").textContent=AI.explain(e);}
+}
+function formValues(){const f=$("productForm");return ["image","name","category","platform","genre","condition","shop","area","price_ksh","discount_percent","stock"].map(k=>f.elements[k].value.trim());}
+function clearForm(){editingId=null;$("productForm").reset();$("productForm").elements.image.value="🎮";$("productForm").elements.discount_percent.value="0";$("productForm").elements.stock.value="1";$("formTitle").textContent="Add a product";$("saveProduct").textContent="Add product";}
+function renderAdmin(){
+  $("adminList").innerHTML="";$("adminCount").textContent=ITEMS.length+" products";
+  const {ids}=AI.sql.rows();
+  if(ITEMS.length>100)$("adminCount").textContent=ITEMS.length+" products · first 100 shown";
+  ITEMS.slice(0,100).forEach((item,index)=>{const row=el("div","admin-row"),left=el("div","");left.append(el("strong","",item.image+" "+item.name));left.append(el("br",""));left.append(el("small","",MONEY(Number(item.price_ksh)*(1-(Number(item.discount_percent)||0)/100))+" · "+item.stock+" in stock"));
+    const actions=el("div","admin-actions");const edit=el("button","secondary tiny","Edit"),del=el("button","secondary tiny","Delete");
+    edit.onclick=()=>{editingId=ids[index];const f=$("productForm");["image","name","category","platform","genre","condition","shop","area","price_ksh","discount_percent","stock"].forEach(k=>f.elements[k].value=item[k]??"");$("formTitle").textContent="Edit product";$("saveProduct").textContent="Save changes";f.scrollIntoView({behavior:"smooth"});};
+    del.onclick=()=>{if(confirm("Delete "+item.name+" from the catalogue?")){AI.sql.deleteRow(ids[index]);refreshItems();if(editingId===ids[index])clearForm();}};
+    actions.append(edit,del);row.append(left,actions);$("adminList").append(row);
+  });
+}
+$("productForm").addEventListener("submit",e=>{e.preventDefault();try{const values=formValues();if(editingId!==null)AI.sql.updateRow(editingId,values);else AI.sql.addRow(values);clearForm();refreshItems();}catch(err){alert(err.message);}});
+$("cancelEdit").onclick=clearForm;
+$("openAdmin").onclick=()=>{show("admin");renderAdmin();};
+$("exploreStore").onclick=()=>{show("catalogue");activeCategory="all";renderCatalogue();$("grid").scrollIntoView({behavior:"smooth",block:"start"});};
+$("adminBack").onclick=()=>show("catalogue");$("back").onclick=()=>show("catalogue");
+$("downloadCsv").onclick=()=>{const blob=new Blob([AI.sql.toCSV()],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="level-up-gaming-catalogue.csv";a.click();URL.revokeObjectURL(url);};
+$("ask").onclick=search;$("question").addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+try{$("url").value=localStorage.getItem("ollama_url")||"";}catch(e){}
+$("connect").onclick=async()=>{$("status").textContent="Connecting…";$("status").className="";try{await AI.connect($("url").value);try{localStorage.setItem("ollama_url",$("url").value.trim());}catch(e){}$("status").textContent="AI online";$("status").className="good";}catch(e){$("status").textContent="AI offline";$("status").className="bad";alert(AI.explain(e));}};
+loadCatalogue();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
 </body>
 </html>
