@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LEVEL UP — Gaming Store</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#090909">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -546,6 +551,7 @@ $("ask").onclick=search;$("question").addEventListener("keydown",e=>{if(e.key===
 try{$("url").value=localStorage.getItem("ollama_url")||"";}catch(e){}
 $("connect").onclick=async()=>{$("status").textContent="Connecting…";$("status").className="";try{await AI.connect($("url").value);try{localStorage.setItem("ollama_url",$("url").value.trim());}catch(e){}$("status").textContent="AI online";$("status").className="good";}catch(e){$("status").textContent="AI offline";$("status").className="bad";alert(AI.explain(e));}};
 loadCatalogue();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 </script>
 </body>
 </html>
